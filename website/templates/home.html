@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "components.html" import category_bar, cards %}
+{% from "icons.html" import icon %}
+{% block main %}
+<div class="shell home-shell">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-body">
+      <div class="hero-label"><span></span>个人分享站</div>
+      <h1 id="hero-title">{% for line in site.hero_title.splitlines() if line.strip() %}<span>{{ line }}</span>{% endfor %}</h1>
+      <p>{{ site.description }}</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#latest">探索内容{{ icon('arrow', 18) }}</a>
+        <a class="button button-glass" href="{{ url_for('public.about') }}">关于本站{{ icon('external', 16) }}</a>
+      </div>
+    </div>
+  </section>
+  <div class="home-categories">{{ category_bar(categories) }}</div>
+  <section class="post-list" id="latest" aria-labelledby="latest-title">
+    <div class="section-heading">
+      <h2 id="latest-title"><span></span>最近发布</h2>
+      <a class="text-link" href="{{ url_for('public.archive') }}">浏览全部{{ icon('arrow', 17) }}</a>
+    </div>
+    {% if posts %}{{ cards(posts) }}
+    {% else %}<p class="empty-state">还没有发布内容。</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

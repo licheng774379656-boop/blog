@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "components.html" import category_bar, cards, paging %}
+{% block title %}{{ '搜索' if query else '内容库' }} · {{ site.site_name }}{% endblock %}
+{% block main %}
+<div class="shell page-shell">
+  <div class="page-heading">
+    <h1>{{ '搜索结果' if query else '内容库' }}</h1>
+    {% if query %}<p>关键词「{{ query }}」</p>{% endif %}
+  </div>
+  {{ category_bar(categories, category, query) }}
+  <section class="archive-results" aria-label="文章列表">
+    {% if posts %}{{ cards(posts) }}
+    {% else %}<p class="empty-state">{{ '没有找到相关内容，试试其他关键词。' if query else '这个分类还没有发布内容。' }}</p>{% endif %}
+    {{ paging('public.archive', page, last_page, category, query) }}
+  </section>
+</div>
+{% endblock %}

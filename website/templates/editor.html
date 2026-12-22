@@ -1,0 +1,67 @@
+{% extends "admin_base.html" %}
+{% from "icons.html" import icon %}
+{% block admin_title %}{{ '编辑文章' if post.id else '新建文章' }}{% endblock %}
+{% block admin_main %}
+<div class="admin-heading">
+  <h1>{{ '编辑文章' if post.id else '新建文章' }}</h1>
+  {% if post.status == 'published' %}<a class="text-link" href="{{ url_for('public.post', slug=post.slug) }}" target="_blank" rel="noopener">查看公开页面{{ icon('external', 16) }}</a>{% endif %}
+</div>
+<form class="editor-form" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="revision" value="{{ post.updated_at or '' }}">
+  <div class="editor-columns">
+    <div class="field-panel stack-form">
+      <label>标题<input name="title" type="text" maxlength="120" value="{{ post.title }}"></label>
+      <label>摘要<textarea name="summary" rows="2" maxlength="240" placeholder="选填，用于列表和分享卡片">{{ post.summary }}</textarea></label>
+      <div class="editor-markdown">
+        <div class="field-heading">
+          <label for="body-input">正文 <span>Markdown</span></label>
+          <button class="button button-small button-outline" type="button" data-open-media="body">{{ icon('image', 15) }}插入图片</button>
+        </div>
+        <textarea id="body-input" data-body name="body" rows="18" maxlength="160000" placeholder="从一段文字开始，支持标题、列表、图片和代码块。">{{ post.body }}</textarea>
+      </div>
+    </div>
+    <div class="field-panel stack-form editor-details">
+      <div class="field-heading"><strong>发布设置</strong><span class="status-label status-{{ post.status }}">{{ statuses[post.status] }}</span></div>
+      <label>分类
+        <select name="category_id"><option value="">未分类</option>{% for category in categories %}<option value="{{ category.id }}" {% if post.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select>
+      </label>
+      <div class="stack-form cover-field">
+        <label>封面<input data-cover name="cover" maxlength="2048" value="{{ post.cover }}" placeholder="选择图片或填入链接"></label>
+        <button class="button button-small button-outline" type="button" data-open-media="cover">{{ icon('image', 15) }}选择封面</button>
+        {% set cover = cover_url(post.cover) %}
+        <img class="cover-preview" data-cover-preview src="{{ cover or url_for('static', filename='images/hero.webp') }}" alt="当前文章封面" {% if not cover %}hidden{% endif %}>
+      </div>
+      <label>外部链接<input name="external_url" type="url" maxlength="2048" value="{{ post.external_url }}" placeholder="https://"></label>
+      <label class="checkbox"><input name="pinned" type="checkbox" {% if post.pinned %}checked{% endif %}>在内容列表置顶</label>
+    </div>
+  </div>
+  <div class="editor-actions">
+    <button class="button button-outline" name="action" value="preview" type="submit" formtarget="_blank">预览</button>
+    {% if post.status == 'published' %}
+      <button class="button button-primary" name="action" value="save" type="submit">保存修改</button>
+      <button class="button button-danger" name="action" value="withdraw" type="submit" formnovalidate>撤回发布</button>
+    {% else %}
+      <button class="button button-outline" name="action" value="save" type="submit">{{ '保存修改' if post.status == 'withdrawn' else '保存草稿' }}</button>
+      <button class="button button-primary" name="action" value="publish" type="submit">{{ '重新发布' if post.status == 'withdrawn' else '发布文章' }}</button>
+    {% endif %}
+    {% if post.id %}
+      <a class="button button-danger editor-delete" href="{{ url_for('admin.delete_post', post_id=post.id) }}">删除文章</a>
+    {% endif %}
+  </div>
+</form>
+<dialog class="media-dialog" aria-labelledby="media-title" data-media-dialog data-library-url="{{ url_for('admin.library') }}" data-csrf="{{ csrf_token() }}">
+  <div class="dialog-top">
+    <h2 id="media-title">选择图片</h2>
+    <form method="dialog"><button class="button button-small button-outline">关闭</button></form>
+  </div>
+  <form class="upload-row" data-dialog-upload>
+    <label class="sr-only" for="dialog-image">选择要上传的图片</label>
+    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" name="image" id="dialog-image" required>
+    <button class="button button-outline button-small" type="submit">上传图片</button>
+  </form>
+  <p class="media-feedback" data-media-feedback role="status"></p>
+  <div class="media-items" data-media-items></div>
+  <button class="button button-small button-outline" type="button" data-media-more hidden>加载更多</button>
+</dialog>
+{% endblock %}

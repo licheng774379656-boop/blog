@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "components.html" import cards %}
+{% block title %}{{ post.title or '未命名草稿' }} · {{ site.site_name }}{% endblock %}
+{% block description %}{{ post.summary or site.description }}{% endblock %}
+{% block metadata %}
+  {% if not preview %}
+    <link rel="canonical" href="{{ url_for('public.post', slug=post.slug, _external=True) }}">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ post.title }}">
+    <meta property="og:description" content="{{ post.summary or site.description }}">
+    <meta property="og:url" content="{{ url_for('public.post', slug=post.slug, _external=True) }}">
+    <meta property="og:site_name" content="{{ site.site_name }}">
+    {% set cover = cover_url(post.cover) %}
+    {% if cover %}<meta property="og:image" content="{{ request.url_root.rstrip('/') ~ cover if cover.startswith('/') else cover }}">{% endif %}
+  {% endif %}
+{% endblock %}
+{% block main %}
+<div class="shell page-shell">
+  {% if preview %}
+    <aside class="preview-note">后台预览 · 此处的改动尚未保存</aside>
+  {% else %}
+    <a class="text-link back-link" href="{{ url_for('public.archive') }}">{{ icon('left', 16) }}返回内容库</a>
+  {% endif %}
+  <article class="article">
+    <header class="article-header">
+      {% if post.category_name %}<a class="article-category tone-{{ post.category_tone }}" href="{{ url_for('public.archive', category=post.category_slug) }}"><i></i>{{ post.category_name }}</a>{% endif %}
+      <h1>{{ post.title or '未命名草稿' }}</h1>
+      {% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
+      <div class="article-meta">
+        {% if post.published_at %}<time datetime="{{ post.published_at }}">{{ post.published_at|date_label }}</time>{% endif %}
+        <span>{{ icon('clock', 16) }}{{ post.body|reading_minutes }} 分钟</span>
+        {% if not preview %}<button type="button" class="copy-link" data-copy-link>{{ icon('link', 16) }}<span>复制链接</span></button>{% endif %}
+      </div>
+    </header>
+    {% set cover = cover_url(post.cover) %}
+    {% if cover %}<img class="article-cover" src="{{ cover }}" alt="">{% endif %}
+    <div class="prose">{{ post.body|markdown }}</div>
+    {% if post.external_url %}<a class="button button-outline article-external" href="{{ post.external_url }}" target="_blank" rel="noopener noreferrer">访问外部链接{{ icon('external', 16) }}</a>{% endif %}
+  </article>
+  {% if related %}
+    <section class="related">
+      <div class="section-heading"><h2><span></span>同分类内容</h2></div>
+      {{ cards(related) }}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

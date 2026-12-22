@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}{% block admin_title %}创作后台{% endblock %} · {{ site.site_name }}{% endblock %}
+{% block main %}
+<div class="shell admin-shell">
+  <aside class="admin-side">
+    <h2>创作后台</h2>
+    <nav aria-label="后台导航">
+      <a href="{{ url_for('admin.dashboard') }}" {% if request.endpoint in ['admin.dashboard', 'admin.edit', 'admin.delete_post'] %}aria-current="page"{% endif %}>{{ icon('rose', 17) }}内容管理</a>
+      <a href="{{ url_for('admin.manage_categories') }}" {% if request.endpoint == 'admin.manage_categories' %}aria-current="page"{% endif %}>{{ icon('grid', 17) }}分类管理</a>
+      <a href="{{ url_for('admin.library') }}" {% if request.endpoint == 'admin.library' %}aria-current="page"{% endif %}>{{ icon('image', 17) }}图片库</a>
+      <a href="{{ url_for('admin.manage_settings') }}" {% if request.endpoint == 'admin.manage_settings' %}aria-current="page"{% endif %}>{{ icon('orbit', 17) }}站点设置</a>
+    </nav>
+    <form action="{{ url_for('admin.logout') }}" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="side-logout" type="submit">退出登录</button>
+    </form>
+  </aside>
+  <section class="admin-main">
+    {% include "flashes.html" %}
+    {% block admin_main %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

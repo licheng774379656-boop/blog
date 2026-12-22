@@ -1,0 +1,28 @@
+{% extends "admin_base.html" %}
+{% block admin_title %}分类管理{% endblock %}
+{% block admin_main %}
+<div class="admin-heading"><h1>分类管理</h1></div>
+<div class="field-panel">
+  <h2>新增分类</h2>
+  <form method="post" class="category-edit">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>名称<input name="name" maxlength="32" required></label>
+    <label>颜色<select name="tone">{% for key, name in tones.items() %}<option value="{{ key }}">{{ name }}</option>{% endfor %}</select></label>
+    <label>排序<input type="number" name="position" min="-9999" max="9999" value="50" required></label>
+    <button class="button button-primary" type="submit">添加</button>
+  </form>
+</div>
+<div class="field-panel categories-panel">
+  <h2>现有分类</h2>
+  {% for category in categories %}
+  <form method="post" class="category-edit">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="category_id" value="{{ category.id }}">
+    <label>名称<input name="name" maxlength="32" value="{{ category.name }}" required></label>
+    <label>颜色<select name="tone">{% for key, name in tones.items() %}<option value="{{ key }}" {% if key == category.tone %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label>排序<input type="number" name="position" min="-9999" max="9999" value="{{ category.position }}" required></label>
+    <button class="button button-outline" type="submit">保存</button>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

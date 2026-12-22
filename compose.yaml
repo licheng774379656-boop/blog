@@ -1,0 +1,51 @@
+name: pixel-orbit
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      BLOG_DATA_DIR: /data
+      BLOG_BEHIND_PROXY: "1"
+      BLOG_SEED_DEMO: "${BLOG_SEED_DEMO:-0}"
+      BLOG_SECURE_COOKIES: "${BLOG_SECURE_COOKIES:-0}"
+      BLOG_TRUSTED_HOSTS: "${BLOG_TRUSTED_HOSTS:-localhost 127.0.0.1}"
+    volumes:
+      - blog-data:/data
+      - blog-backups:/backups
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >
+          import os, urllib.request;
+          host = os.environ["BLOG_TRUSTED_HOSTS"].split()[0];
+          request = urllib.request.Request("http://127.0.0.1:8000/health", headers={"Host": host});
+          urllib.request.urlopen(request, timeout=3).close()
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      BLOG_SITE_ADDRESS: "${BLOG_SITE_ADDRESS:-http://localhost, http://127.0.0.1}"
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${BLOG_BIND:-127.0.0.1}:${BLOG_HTTP_PORT:-8080}:80"
+      - "${BLOG_BIND:-127.0.0.1}:${BLOG_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  blog-data:
+  blog-backups:
+  caddy-data:
+  caddy-config:

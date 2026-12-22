@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}{{ heading }} · {{ site.site_name }}{% endblock %}
+{% block main %}
+<div class="shell page-shell">
+  <section class="about-panel">
+    <div class="error-code">{{ code }}</div>
+    <h1>{{ heading }}</h1>
+    <p>{{ message }}</p>
+    <a class="button button-primary" href="{{ url_for('public.home') }}">{{ icon('left', 16) }}返回首页</a>
+  </section>
+</div>
+{% endblock %}

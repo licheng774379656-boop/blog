@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}关于本站 · {{ site.site_name }}{% endblock %}
+{% block main %}
+<div class="shell page-shell">
+  <section class="about-panel">
+    <img class="site-logo" src="{{ url_for('static', filename='images/planet-logo.webp') }}" width="40" height="40" alt="">
+    <h1>关于本站</h1>
+    <div class="prose">{{ site.about|markdown }}</div>
+    {% if site.contact_url %}<a class="button button-outline" href="{{ site.contact_url }}" rel="noopener noreferrer" target="_blank">{{ site.contact_label or '联系站长' }}{{ icon('external', 16) }}</a>{% endif %}
+  </section>
+</div>
+{% endblock %}

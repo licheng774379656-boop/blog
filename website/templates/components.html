@@ -1,0 +1,51 @@
+{% from "icons.html" import icon %}
+
+{% macro category_bar(items, active='', query='') %}
+  <nav class="category-bar" aria-label="内容分类">
+    <a class="category-filter {% if not active %}selected{% endif %}" href="{{ url_for('public.archive', q=query) if query else url_for('public.archive') }}" {% if not active %}aria-current="true"{% endif %}>
+      <span class="category-icon">{{ icon('grid', 16) }}</span>全部内容
+    </a>
+    {% for category in items %}
+      <a class="category-filter {% if active == category.slug %}selected{% endif %}" href="{{ url_for('public.archive', category=category.slug, q=query) if query else url_for('public.archive', category=category.slug) }}" {% if active == category.slug %}aria-current="true"{% endif %}>
+        <span class="category-icon tone-{{ category.tone }}">{{ icon(category.tone, 16) }}</span>{{ category.name }}
+      </a>
+    {% endfor %}
+  </nav>
+{% endmacro %}
+
+{% macro cards(posts) %}
+  <div class="post-grid">
+    {% for entry in posts %}
+      {% set cover = cover_url(entry.cover) %}
+      <article class="card">
+        <a class="card-link" href="{{ url_for('public.post', slug=entry.slug) }}">
+          <div class="card-cover">
+            {% if cover %}<img src="{{ cover }}" alt="" decoding="async" {% if loop.index > 3 %}loading="lazy"{% endif %}>
+            {% else %}<span class="cover-placeholder">{{ icon('orbit', 46) }}</span>{% endif %}
+            {% if entry.category_name %}<span class="cover-tag tone-{{ entry.category_tone }}"><i></i>{{ entry.category_name }}</span>{% endif %}
+          </div>
+          <div class="card-body">
+            <h3>{{ entry.title }}</h3>
+            {% if entry.summary %}<p>{{ entry.summary }}</p>{% endif %}
+            <div class="card-meta">
+              {% if entry.pinned %}<span class="pin">{{ icon('pin', 13) }}置顶</span>{% endif %}
+              <time datetime="{{ entry.published_at }}">{{ entry.published_at|date_label }}</time>
+              <span class="reading">{{ icon('clock', 14) }}{{ entry.body|reading_minutes }} 分钟</span>
+              <span class="card-arrow">{{ icon('external', 16) }}</span>
+            </div>
+          </div>
+        </a>
+      </article>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro paging(endpoint, page, last_page, category='', query='', status='') %}
+  {% if last_page > 1 %}
+  <nav class="pagination" aria-label="分页">
+    {% if page > 1 %}<a class="button button-outline" href="{{ url_for(endpoint, page=page-1, category=category or None, q=query or None, status=status or None) }}">{{ icon('left', 16) }}上一页</a>{% endif %}
+    <span aria-current="page">{{ page }} / {{ last_page }}</span>
+    {% if page < last_page %}<a class="button button-outline" href="{{ url_for(endpoint, page=page+1, category=category or None, q=query or None, status=status or None) }}">下一页{{ icon('arrow', 16) }}</a>{% endif %}
+  </nav>
+  {% endif %}
+{% endmacro %}

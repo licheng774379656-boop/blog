@@ -1,0 +1,54 @@
+{% from "icons.html" import icon %}
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f7fc">
+  <title>{% block title %}{{ site.site_name }} · 个人分享站{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
+  <link rel="icon" type="image/png" sizes="64x64" href="{{ url_for('static', filename='planet-icon.png') }}">
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  <script src="{{ url_for('static', filename='site.js') }}" defer></script>
+  {% block metadata %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="{{ url_for('public.home') }}" aria-label="{{ site.site_name }}首页">
+        <img class="site-logo" src="{{ url_for('static', filename='images/planet-logo.webp') }}" width="40" height="40" alt="">
+        <span class="brand-word"><strong>{{ site.site_name }}</strong>{% if site.site_english %}<small>{{ site.site_english }}</small>{% endif %}</span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="{{ url_for('public.home') }}" {% if request.endpoint == 'public.home' %}aria-current="page"{% endif %}>首页</a>
+        <a href="{{ url_for('public.archive') }}" {% if request.endpoint in ('public.archive', 'public.post') %}aria-current="page"{% endif %}>内容库</a>
+        <a href="{{ url_for('public.about') }}" {% if request.endpoint == 'public.about' %}aria-current="page"{% endif %}>关于</a>
+      </nav>
+      <div class="header-actions">
+        <form class="search-form" action="{{ url_for('public.archive') }}" role="search">
+          <button type="submit" aria-label="搜索">{{ icon('search', 17) }}</button>
+          <input data-header-search type="search" name="q" maxlength="120" placeholder="搜索内容..." aria-label="搜索内容" value="{{ query|default('') }}">
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换到深色主题" hidden>
+          <span class="theme-sun">{{ icon('sun', 18) }}</span>
+          <span class="theme-moon">{{ icon('moon', 18) }}</span>
+        </button>
+        <a class="admin-link" href="{{ url_for('admin.dashboard') }}" {% if request.blueprint == 'admin' %}aria-current="page"{% endif %} aria-label="创作后台">
+          {{ icon('pen', 17) }}<span>创作后台</span>
+        </a>
+      </div>
+    </div>
+  </header>
+  <main id="main">{% block main %}{% endblock %}</main>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <a class="footer-brand" href="{{ url_for('public.home') }}"><img class="site-logo" src="{{ url_for('static', filename='images/planet-logo.webp') }}" width="23" height="23" alt=""> {{ site.site_name }}</a>
+      <a href="{{ url_for('public.about') }}">关于本站</a>
+    </div>
+  </footer>
+</body>
+</html>

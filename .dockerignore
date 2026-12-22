@@ -1,0 +1,12 @@
+.git
+.venv
+**/__pycache__
+**/.DS_Store
+.env*
+**/*.pem
+**/*.key
+**/*.sqlite3*
+instance
+backups
+restored
+migration

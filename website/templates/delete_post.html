@@ -1,0 +1,14 @@
+{% extends "admin_base.html" %}
+{% block admin_title %}删除文章{% endblock %}
+{% block admin_main %}
+<div class="admin-heading"><h1>删除文章</h1></div>
+<form method="post" class="field-panel delete-confirm">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="revision" value="{{ post.updated_at }}">
+  <p>确认删除《{{ post.title }}》？删除后文章和原访问地址会失效。</p>
+  <div class="editor-actions">
+    <a class="button button-outline" href="{{ url_for('admin.dashboard') }}">取消</a>
+    <button class="button button-danger" type="submit">确认删除</button>
+  </div>
+</form>
+{% endblock %}

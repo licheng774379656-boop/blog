@@ -28,8 +28,7 @@
       <h1>{{ post.title or '未命名草稿' }}</h1>
       {% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
       <div class="article-meta">
-        {% if post.published_at %}<time datetime="{{ post.published_at }}">{{ post.published_at|date_label }}</time>{% endif %}
-        <span>{{ icon('clock', 16) }}{{ post.body|reading_minutes }} 分钟</span>
+        {% if post.published_at %}<time datetime="{{ post.published_at }}" title="北京时间">{{ post.published_at|date_label(true) }}</time>{% endif %}
         {% if not preview %}<button type="button" class="copy-link" data-copy-link>{{ icon('link', 16) }}<span>复制链接</span></button>{% endif %}
       </div>
     </header>

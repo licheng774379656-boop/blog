@@ -1,5 +1,5 @@
-import math
 import re
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 from flask import request, url_for
@@ -8,6 +8,7 @@ from markdown_it import MarkdownIt
 markdown = MarkdownIt("commonmark", {"html": False}).enable("table")
 MEDIA_NAME = re.compile(r"[a-f0-9]{32}\.webp\Z")
 BUILTIN_IMAGES = {"keyboard", "orbit", "cloud", "signal", "terminal", "city"}
+SITE_TIMEZONE = timezone(timedelta(hours=8))
 
 
 def http_url(value):
@@ -40,10 +41,23 @@ def markdown_media(body):
                         yield filename
 
 
-def reading_minutes(body):
-    chinese = len(re.findall(r"[\u3400-\u9fff]", body))
-    words = len(re.findall(r"[a-zA-Z0-9]+", body))
-    return max(1, math.ceil(chinese / 450 + words / 220))
+def date_label(value, include_time=False):
+    date_format = "%Y.%m.%d %H:%M" if include_time else "%Y.%m.%d"
+    return datetime.fromisoformat(value).astimezone(SITE_TIMEZONE).strftime(date_format)
+
+
+def publication_input(value):
+    if not value:
+        return ""
+    local_time = datetime.fromisoformat(value).astimezone(SITE_TIMEZONE).replace(tzinfo=None)
+    return local_time.isoformat(timespec="minutes")
+
+
+def parse_publication(value, previous):
+    if not value or value == publication_input(previous):
+        return previous
+    selected = datetime.strptime(value, "%Y-%m-%dT%H:%M").replace(tzinfo=SITE_TIMEZONE)
+    return selected.astimezone(timezone.utc).isoformat(timespec="microseconds")
 
 
 def page_number():

@@ -11,7 +11,7 @@ from flask import (
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.security import check_password_hash
 
-from .content import BUILTIN_IMAGES, MEDIA_NAME, http_url, markdown_media, page_number
+from .content import BUILTIN_IMAGES, MEDIA_NAME, http_url, markdown_media, page_number, parse_publication
 from .db import DEFAULT_SETTINGS, POST_SELECT, categories, get_db, now, settings
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -121,7 +121,7 @@ def dashboard():
 @bp.route("/posts/<int:post_id>/edit", methods=["GET", "POST"])
 def edit(post_id=None):
     db = get_db()
-    post = {"status": "draft", "cover": "", "title": "", "body": "", "summary": "", "external_url": ""}
+    post = {"status": "draft", "cover": "", "title": "", "body": "", "summary": "", "external_url": "", "published_at": None}
     if post_id is not None:
         row = db.execute(POST_SELECT + " WHERE posts.id = ?", (post_id,)).fetchone()
         if row is None:
@@ -159,7 +159,12 @@ def edit(post_id=None):
         post.update(category_name=None, category_slug=None, category_tone=None)
     post["updated_at"] = request.form.get("revision", "")
 
-    error = validate_post(post, action)
+    try:
+        post["published_at"] = parse_publication(request.form.get("published_at", "").strip(), post["published_at"])
+    except (ValueError, OverflowError):
+        error = "请填写有效的发布时间。"
+    else:
+        error = validate_post(post, action)
     if error is None and action == "preview":
         return render_template("post.html", post=post, preview=True)
     if error is None and post_id is not None:

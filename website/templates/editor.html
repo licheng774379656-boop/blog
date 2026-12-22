@@ -26,6 +26,10 @@
       <label>分类
         <select name="category_id"><option value="">未分类</option>{% for category in categories %}<option value="{{ category.id }}" {% if post.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select>
       </label>
+      <label>发布时间（北京时间）
+        <input name="published_at" type="datetime-local" value="{{ post.published_at|publication_input }}" aria-describedby="publication-help">
+        <small id="publication-help" class="field-hint">留空时，首次发布使用当前时间。</small>
+      </label>
       <div class="stack-form cover-field">
         <label>封面<input data-cover name="cover" maxlength="2048" value="{{ post.cover }}" placeholder="选择图片或填入链接"></label>
         <button class="button button-small button-outline" type="button" data-open-media="cover">{{ icon('image', 15) }}选择封面</button>

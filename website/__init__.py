@@ -6,7 +6,7 @@ from flask import Flask, render_template, request
 from markupsafe import Markup
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from .content import cover_url, markdown, reading_minutes
+from .content import cover_url, date_label, markdown, publication_input
 from .db import close_db, init_database, session_secret, settings
 
 
@@ -58,8 +58,8 @@ def create_app(config=None):
 
     app.add_template_global(cover_url, "cover_url")
     app.add_template_filter(lambda body: Markup(markdown.render(body or "")), "markdown")
-    app.add_template_filter(reading_minutes, "reading_minutes")
-    app.add_template_filter(lambda value: (value or "")[:10].replace("-", "."), "date_label")
+    app.add_template_filter(date_label, "date_label")
+    app.add_template_filter(publication_input, "publication_input")
 
     @app.after_request
     def security_headers(response):

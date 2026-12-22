@@ -29,8 +29,7 @@
             {% if entry.summary %}<p>{{ entry.summary }}</p>{% endif %}
             <div class="card-meta">
               {% if entry.pinned %}<span class="pin">{{ icon('pin', 13) }}置顶</span>{% endif %}
-              <time datetime="{{ entry.published_at }}">{{ entry.published_at|date_label }}</time>
-              <span class="reading">{{ icon('clock', 14) }}{{ entry.body|reading_minutes }} 分钟</span>
+              {% if entry.published_at %}<time datetime="{{ entry.published_at }}" title="北京时间 {{ entry.published_at|date_label(true) }}">{{ entry.published_at|date_label }}</time>{% endif %}
               <span class="card-arrow">{{ icon('external', 16) }}</span>
             </div>
           </div>
